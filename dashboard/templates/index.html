@@ -1,0 +1,149 @@
+{% raw %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureWatch Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b0f19;
+            --bg-card: rgba(17, 24, 39, 0.7);
+            --border: rgba(255,255,255,0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --primary: #ef4444;
+            --primary-glow: rgba(239,68,68,0.15);
+            --success: #10b981;
+            --accent: #8b5cf6;
+        }
+        * {box-sizing:border-box;margin:0;padding:0;}
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            display:flex; flex-direction:column; overflow-x:hidden;
+            position:relative;
+        }
+        body::before, body::after {
+            content:'';position:absolute;z-index:0;pointer-events:none;
+        }
+        body::before {
+            top:-10%; left:-10%; width:50%; height:50%;
+            background: radial-gradient(circle, rgba(239,68,68,0.08) 0%, transparent 70%);
+        }
+        body::after {
+            bottom:-10%; right:-10%; width:50%; height:50%;
+            background: radial-gradient(circle, rgba(139,92,246,0.08) 0%, transparent 70%);
+        }
+        .container {width:100%;max-width:1200px;margin:auto;padding:2.5rem 1.5rem;position:relative;z-index:1;}
+        header {display:flex;justify-content:space-between;align-items:center;margin-bottom:3rem;border-bottom:1px solid var(--border);padding-bottom:1.5rem;}
+        .logo-container {display:flex;align-items:center;gap:0.75rem;}
+        .logo-shield {font-size:2rem;animation:pulse 2s infinite alternate;}
+        @keyframes pulse {0%{transform:scale(1);filter:drop-shadow(0 0 2px var(--primary));}100%{transform:scale(1.05);filter:drop-shadow(0 0 10px var(--primary));}}
+        h1 {font-size:2.25rem;font-weight:800;letter-spacing:-0.025em;background:linear-gradient(135deg,#fff,var(--text-secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+        .badge {background-color:var(--primary-glow);color:var(--primary);border:1px solid rgba(239,68,68,0.3);padding:0.25rem 0.75rem;border-radius:9999px;font-size:0.85rem;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;}
+        .stats-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;margin-bottom:2.5rem;}
+        .card {background:var(--bg-card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:1rem;padding:1.5rem;transition:all .3s cubic-bezier(0.4,0,0.2,1);position:relative;overflow:hidden;}
+        .card:hover {transform:translateY(-4px);border-color:rgba(255,255,255,0.15);box-shadow:0 10px 30px -10px rgba(0,0,0,0.5);}
+        .stat-label {font-size:0.875rem;color:var(--text-secondary);margin-bottom:0.5rem;}
+        .stat-value {font-size:2.5rem;font-weight:800;color:#fff;line-height:1.2;}
+        .table-container {background:var(--bg-card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:1rem;overflow:hidden;margin-bottom:2rem;}
+        table {width:100%;border-collapse:collapse;text-align:left;}
+        th {background:rgba(255,255,255,0.02);padding:1rem 1.5rem;font-size:0.85rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-secondary);border-bottom:1px solid var(--border);}
+        td {padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);font-size:0.95rem;vertical-align:middle;}
+        tr:last-child td {border-bottom:none;}
+        tr:hover {background-color:rgba(255,255,255,0.02);}
+        .timestamp {font-family:'JetBrains Mono',monospace;color:var(--text-secondary);font-size:0.85rem;}
+        .file-path {font-family:'JetBrains Mono',monospace;font-weight:600;color:#fff;}
+        .detector-tag {display:inline-flex;align-items:center;background:rgba(139,92,246,0.1);color:#a78bfa;border:1px solid rgba(139,92,246,0.2);padding:0.25rem 0.6rem;border-radius:6px;font-size:0.8rem;font-weight:600;font-family:'JetBrains Mono',monospace;}
+        .status-badge {display:inline-flex;align-items:center;gap:0.35rem;font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.03em;}
+        .status-badge.verified {color:var(--primary);} .status-badge.unverified {color:#fbbf24;}
+        .dot {width:6px;height:6px;border-radius:50%;}
+        .dot.red {background-color:var(--primary);box-shadow:0 0 8px var(--primary);} .dot.yellow {background-color:#fbbf24;box-shadow:0 0 8px #fbbf24;}
+        .snippet {font-family:'JetBrains Mono',monospace;background:rgba(0,0,0,0.3);padding:0.35rem 0.6rem;border-radius:6px;font-size:0.85rem;color:#f43f5e;border:1px solid rgba(244,63,94,0.1);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+        .footer {margin-top:auto;text-align:center;padding:2rem 0;color:var(--text-secondary);font-size:0.85rem;border-top:1px solid var(--border);}
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="logo-container">
+            <span class="logo-shield">🛡️</span>
+            <h1>SecureWatch Dashboard</h1>
+        </div>
+        <span class="badge">Live Monitoring Active</span>
+    </header>
+    <div class="stats-grid">
+        <div class="card">
+            <div class="stat-label">Total Expositions</div>
+            <div class="stat-value" id="total-leaks">0</div>
+        </div>
+        <div class="card">
+            <div class="stat-label">Verified Leaks</div>
+            <div class="stat-value" id="verified-leaks" style="color: var(--primary);">0</div>
+        </div>
+        <div class="card">
+            <div class="stat-label">Unverified Leaks</div>
+            <div class="stat-value" id="unverified-leaks" style="color: #fbbf24;">0</div>
+        </div>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:20%;">Detected At</th>
+                    <th style="width:25%;">File Path</th>
+                    <th style="width:15%;">Detector</th>
+                    <th style="width:15%;">Verification</th>
+                    <th style="width:25%;">Snippet</th>
+                </tr>
+            </thead>
+            <tbody id="findings-body">
+                <tr class="empty-state"><td colspan="5"><div class="empty-icon">🛡️</div><p>No active leaks detected. Your codebase is clean!</p></td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="footer">
+        <p>SecureWatch Real-Time Secret Monitoring Dashboard — Generated on <span id="generated-at"></span></p>
+    </div>
+</div>
+<script>
+    async function fetchFindings(){
+        const res = await fetch('/api/findings');
+        const data = await res.json();
+        const tbody = document.getElementById('findings-body');
+        tbody.innerHTML = '';
+        if(data.length===0){
+            tbody.innerHTML = `<tr class="empty-state"><td colspan="5"><div class="empty-icon">🛡️</div><p>No active leaks detected. Your codebase is clean!</p></td></tr>`;
+        } else {
+            let verified=0, unverified=0;
+            data.slice().reverse().forEach(item=>{
+                const statusClass = item.verified ? 'verified' : 'unverified';
+                const dotColor = item.verified ? 'red' : 'yellow';
+                const statusText = item.verified ? 'Verified Leak' : 'Unverified Leak';
+                if(item.verified) verified++; else unverified++;
+                tbody.innerHTML += `
+                <tr>
+                    <td class="timestamp">${item.timestamp}</td>
+                    <td class="file-path">${item.file}</td>
+                    <td><span class="detector-tag">${item.detector}</span></td>
+                    <td><span class="status-badge ${statusClass}"><span class="dot ${dotColor}"></span>${statusText}</span></td>
+                    <td><div class="snippet" title="${item.snippet_preview}">${item.snippet_preview}</div></td>
+                </tr>`;
+            });
+            document.getElementById('verified-leaks').textContent = verified;
+            document.getElementById('unverified-leaks').textContent = unverified;
+        }
+        document.getElementById('total-leaks').textContent = data.length;
+        document.getElementById('generated-at').textContent = new Date().toLocaleString();
+    }
+    // Initial load and poll every 5 seconds
+    fetchFindings();
+    setInterval(fetchFindings, 5000);
+</script>
+</body>
+</html>
+{% endraw %}
